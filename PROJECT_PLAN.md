@@ -17,7 +17,7 @@ construction-ppe-images/
 ├── training/            # images (done)
 ├── testing/             # images (done)
 ├── labels/
-│   ├── training/        # YOLO .txt (class x y w h, normalized)
+│   ├── training/        # boxes.csv (image,class,x_center,y_center,w,h)
 │   └── testing/
 ├── crops/
 │   ├── helmet_pos/      # positive crops
@@ -46,13 +46,13 @@ construction-ppe-images/
 
 ## Phase 1 — Data Preparation (labels + crops)
 
-- [ ] **T1.1** Parse `construction-ppe.ndjson` and export **YOLO labels**.
-  - For each `image` entry, read `annotations.boxes` = `[class_id, x_center, y_center, width, height]` (already normalized).
+- [ ] **T1.1** Parse `construction-ppe.ndjson` and export a plain **bounding-box table (CSV)**.
+  - For each `image` entry, read `annotations.boxes` = `[class_id, x_center, y_center, width, height]` (normalized 0–1).
   - Keep only `class_id == 0` (helmet) and `class_id == 2` (vest).
   - Optionally remap to `0 = helmet`, `1 = vest`.
-  - Write one `.txt` per image into `labels/training` or `labels/testing` matching the image filename.
+  - Write `labels/training/boxes.csv` and `labels/testing/boxes.csv` with columns: `image,class,x_center,y_center,width,height` (also store pixel coords if you prefer).
 
-> **Tip:** The boxes are already in normalized YOLO format, so no conversion math is needed — just filter and dump.
+> **Tip:** The boxes are already normalized center-format, so no conversion math is needed — just filter and write to CSV. Keep everything in plain CSV/pandas; no detector-specific format.
 
 - [ ] **T1.2** Build a **label summary**: count helmets/vests per split, box size distribution, aspect ratios.
 - [ ] **T1.3** Extract **positive crops** (one file per box, with a small padding margin) into `crops/helmet_pos` and `crops/vest_pos`.
