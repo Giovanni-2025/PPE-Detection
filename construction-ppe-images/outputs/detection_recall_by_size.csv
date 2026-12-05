@@ -1,0 +1,25 @@
+cls,model,size,gt,recall
+helmet,Random Forest,small <32px,91,0.17582417582417584
+helmet,Random Forest,medium 32-96px,59,0.23728813559322035
+helmet,Random Forest,large >=96px,148,0.7162162162162162
+helmet,XGBoost,small <32px,91,0.23076923076923078
+helmet,XGBoost,medium 32-96px,59,0.2542372881355932
+helmet,XGBoost,large >=96px,148,0.7567567567567568
+helmet,KNN,small <32px,91,0.1978021978021978
+helmet,KNN,medium 32-96px,59,0.288135593220339
+helmet,KNN,large >=96px,148,0.7297297297297297
+helmet,ANN (MLP),small <32px,91,0.26373626373626374
+helmet,ANN (MLP),medium 32-96px,59,0.288135593220339
+helmet,ANN (MLP),large >=96px,148,0.7635135135135135
+vest,Random Forest,small <32px,27,0.037037037037037035
+vest,Random Forest,medium 32-96px,116,0.5344827586206896
+vest,Random Forest,large >=96px,199,0.8040201005025126
+vest,XGBoost,small <32px,27,0.07407407407407407
+vest,XGBoost,medium 32-96px,116,0.603448275862069
+vest,XGBoost,large >=96px,199,0.8090452261306532
+vest,KNN,small <32px,27,0.1111111111111111
+vest,KNN,medium 32-96px,116,0.5948275862068966
+vest,KNN,large >=96px,199,0.8040201005025126
+vest,ANN (MLP),small <32px,27,0.1111111111111111
+vest,ANN (MLP),medium 32-96px,116,0.646551724137931
+vest,ANN (MLP),large >=96px,199,0.8090452261306532

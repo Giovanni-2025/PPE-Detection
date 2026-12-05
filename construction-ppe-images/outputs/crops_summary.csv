@@ -1,0 +1,5 @@
+split,cls,positives,negatives,neg_pos_ratio
+training,helmet,1298,2972,2.29
+training,vest,1482,3287,2.22
+testing,helmet,298,706,2.37
+testing,vest,342,770,2.25

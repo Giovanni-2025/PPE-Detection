@@ -1,0 +1,172 @@
+{
+  "helmet": {
+    "rf": {
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "cv_score": 0.9755431892974442,
+      "cv_metric": "average_precision",
+      "threshold": 0.525,
+      "val_detection": {
+        "threshold": 0.525,
+        "TP": 150.0,
+        "FP": 28.0,
+        "FN": 166.0,
+        "precision": 0.8426966292134831,
+        "recall": 0.47468354430379744,
+        "f1": 0.6072874493927125,
+        "AP": 0.5186974956592477
+      },
+      "train_seconds": 133.5
+    },
+    "xgb": {
+      "best_params": {
+        "learning_rate": 0.1,
+        "max_depth": 4
+      },
+      "cv_score": 0.9888158546264917,
+      "cv_metric": "average_precision",
+      "threshold": 0.9,
+      "val_detection": {
+        "threshold": 0.9,
+        "TP": 158.0,
+        "FP": 11.0,
+        "FN": 158.0,
+        "precision": 0.9349112426035503,
+        "recall": 0.5,
+        "f1": 0.6515463917525773,
+        "AP": 0.5405530314252656
+      },
+      "train_seconds": 120.0
+    },
+    "knn": {
+      "best_params": {
+        "n_neighbors": 31,
+        "weights": "distance"
+      },
+      "cv_score": 0.9643040734626196,
+      "cv_metric": "average_precision",
+      "threshold": 0.725,
+      "val_detection": {
+        "threshold": 0.725,
+        "TP": 155.0,
+        "FP": 73.0,
+        "FN": 161.0,
+        "precision": 0.6798245614035088,
+        "recall": 0.49050632911392406,
+        "f1": 0.5698529411764706,
+        "AP": 0.4850291695518781
+      },
+      "train_seconds": 3.4
+    },
+    "mlp": {
+      "best_params": {
+        "alpha": 0.01,
+        "hidden_layer_sizes": [
+          128
+        ]
+      },
+      "cv_score": 0.9807550306523156,
+      "cv_metric": "average_precision",
+      "threshold": 0.875,
+      "val_detection": {
+        "threshold": 0.875,
+        "TP": 159.0,
+        "FP": 59.0,
+        "FN": 157.0,
+        "precision": 0.7293577981651376,
+        "recall": 0.5031645569620253,
+        "f1": 0.5955056179775281,
+        "AP": 0.5148902289184011
+      },
+      "train_seconds": 16.6
+    },
+    "best_model": "xgb"
+  },
+  "vest": {
+    "rf": {
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "cv_score": 0.970888097091753,
+      "cv_metric": "average_precision",
+      "threshold": 0.6,
+      "val_detection": {
+        "threshold": 0.6,
+        "TP": 185.0,
+        "FP": 78.0,
+        "FN": 152.0,
+        "precision": 0.7034220532319392,
+        "recall": 0.5489614243323442,
+        "f1": 0.6166666666666667,
+        "AP": 0.5741340198062324
+      },
+      "train_seconds": 257.3
+    },
+    "xgb": {
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_depth": 6
+      },
+      "cv_score": 0.9902788651086476,
+      "cv_metric": "average_precision",
+      "threshold": 0.95,
+      "val_detection": {
+        "threshold": 0.95,
+        "TP": 195.0,
+        "FP": 37.0,
+        "FN": 142.0,
+        "precision": 0.8405172413793104,
+        "recall": 0.5786350148367952,
+        "f1": 0.6854130052724077,
+        "AP": 0.6444661017400473
+      },
+      "train_seconds": 175.6
+    },
+    "knn": {
+      "best_params": {
+        "n_neighbors": 31,
+        "weights": "distance"
+      },
+      "cv_score": 0.9619160706549479,
+      "cv_metric": "average_precision",
+      "threshold": 0.775,
+      "val_detection": {
+        "threshold": 0.775,
+        "TP": 205.0,
+        "FP": 110.0,
+        "FN": 132.0,
+        "precision": 0.6507936507936508,
+        "recall": 0.6083086053412463,
+        "f1": 0.6288343558282208,
+        "AP": 0.5609904044911749
+      },
+      "train_seconds": 4.8
+    },
+    "mlp": {
+      "best_params": {
+        "alpha": 0.0001,
+        "hidden_layer_sizes": [
+          128
+        ]
+      },
+      "cv_score": 0.9824986638710327,
+      "cv_metric": "average_precision",
+      "threshold": 0.925,
+      "val_detection": {
+        "threshold": 0.925,
+        "TP": 208.0,
+        "FP": 79.0,
+        "FN": 129.0,
+        "precision": 0.7247386759581882,
+        "recall": 0.6172106824925816,
+        "f1": 0.6666666666666667,
+        "AP": 0.6218011815714619
+      },
+      "train_seconds": 35.2
+    },
+    "best_model": "xgb"
+  }
+}

@@ -34,11 +34,11 @@ construction-ppe-images/
 
 ## Phase 0 — Environment & Setup
 
-- [ ] **T0.1** Create a Python environment (3.10+).
+- [x] **T0.1** Create a Python environment (3.10+).
   - Tip: `python -m venv .venv` then activate it.
-- [ ] **T0.2** Install dependencies: `opencv-python`, `numpy`, `pandas`, `scikit-learn`, `scikit-image`, `xgboost`, `matplotlib`, `joblib`.
-- [ ] **T0.3** Create the folder structure above.
-- [ ] **T0.4** Set a global random seed (e.g. 42) everywhere for reproducibility.
+- [x] **T0.2** Install dependencies: `opencv-python`, `numpy`, `pandas`, `scikit-learn`, `scikit-image`, `xgboost`, `matplotlib`, `joblib`.
+- [x] **T0.3** Create the folder structure above.
+- [x] **T0.4** Set a global random seed (e.g. 42) everywhere for reproducibility.
 
 > **Tip:** Work on a small subset (e.g. 50 images) end-to-end first, then scale up. Debugging on 1,012 images is slow.
 
@@ -46,7 +46,7 @@ construction-ppe-images/
 
 ## Phase 1 — Data Preparation (labels + crops)
 
-- [ ] **T1.1** Parse `construction-ppe.ndjson` and export a plain **bounding-box table (CSV)**.
+- [x] **T1.1** Parse `construction-ppe.ndjson` and export a plain **bounding-box table (CSV)**.
   - For each `image` entry, read `annotations.boxes` = `[class_id, x_center, y_center, width, height]` (normalized 0–1).
   - Keep only `class_id == 0` (helmet) and `class_id == 2` (vest).
   - Optionally remap to `0 = helmet`, `1 = vest`.
@@ -54,11 +54,11 @@ construction-ppe-images/
 
 > **Tip:** The boxes are already normalized center-format, so no conversion math is needed — just filter and write to CSV. Keep everything in plain CSV/pandas; no detector-specific format.
 
-- [ ] **T1.2** Build a **label summary**: count helmets/vests per split, box size distribution, aspect ratios.
-- [ ] **T1.3** Extract **positive crops** (one file per box, with a small padding margin) into `crops/helmet_pos` and `crops/vest_pos`.
-- [ ] **T1.4** Extract **hard negatives** (background/person regions without the target class) into `crops/*_neg`.
+- [x] **T1.2** Build a **label summary**: count helmets/vests per split, box size distribution, aspect ratios.
+- [x] **T1.3** Extract **positive crops** (one file per box, with a small padding margin) into `crops/helmet_pos` and `crops/vest_pos`.
+- [x] **T1.4** Extract **hard negatives** (background/person regions without the target class) into `crops/*_neg`.
   - Use IoU < 0.3 against target boxes to define negatives.
-- [ ] **T1.5** Visually inspect a random sample of crops (save a montage).
+- [x] **T1.5** Visually inspect a random sample of crops (save a montage).
 
 > **Tip:** Class imbalance is normal (many more "not helmet" regions). Keep a negatives:positives ratio around 1:1 to 3:1, and report the ratio.
 
@@ -66,15 +66,15 @@ construction-ppe-images/
 
 ## Phase 2 — Segmentation (region-based, primary)
 
-- [ ] **T2.1** Implement preprocessing: resize + bilateral/Gaussian blur.
-- [ ] **T2.2** Implement **HSV (and Lab) color thresholding**.
+- [x] **T2.1** Implement preprocessing: resize + bilateral/Gaussian blur.
+- [x] **T2.2** Implement **HSV (and Lab) color thresholding**.
   - Vest: high-saturation yellow/orange/green hue bands.
   - Helmet: multiple hue bands (yellow/red/blue) + separate handling for white/black.
-- [ ] **T2.3** Morphological cleanup: opening (remove specks) + closing (fill holes).
-- [ ] **T2.4** Connected components → candidate regions; filter by area and aspect ratio.
-- [ ] **T2.5** Implement **watershed on distance transform** to split merged blobs (secondary boundary cue).
-- [ ] **T2.6** Tune thresholds on the **validation subset only** (never on testing).
-- [ ] **T2.7** Save segmentation overlays for a sample to inspect quality.
+- [x] **T2.3** Morphological cleanup: opening (remove specks) + closing (fill holes).
+- [x] **T2.4** Connected components → candidate regions; filter by area and aspect ratio.
+- [x] **T2.5** Implement **watershed on distance transform** to split merged blobs (secondary boundary cue).
+- [x] **T2.6** Tune thresholds on the **validation subset only** (never on testing).
+- [x] **T2.7** Save segmentation overlays for a sample to inspect quality.
 
 > **Tip:** Tune color thresholds in HSV, not RGB — HSV is far more robust to lighting changes.
 
@@ -84,7 +84,7 @@ construction-ppe-images/
 
 ## Phase 3 — Feature Extraction
 
-- [ ] **T3.1** For each candidate region/crop compute features:
+- [x] **T3.1** For each candidate region/crop compute features:
   - Color histograms (HSV + Lab)
   - Area, aspect ratio, extent, solidity
   - Hu moments (shape)
@@ -92,9 +92,9 @@ construction-ppe-images/
   - LBP (texture)
   - Edge density (Canny)
   - Relative position (e.g. vertical position within person/ROI)
-- [ ] **T3.2** Assemble a labeled feature table per class (`features/helmet_*.csv`, `features/vest_*.csv`).
-- [ ] **T3.3** Cache features to disk so training is fast and repeatable.
-- [ ] **T3.4** Standardize/scale features (fit scaler on train only, apply to test).
+- [x] **T3.2** Assemble a labeled feature table per class (`features/helmet_*.csv`, `features/vest_*.csv`).
+- [x] **T3.3** Cache features to disk so training is fast and repeatable.
+- [x] **T3.4** Standardize/scale features (fit scaler on train only, apply to test).
 
 > **Tip:** Cache features once; retraining RF/XGBoost/KNN/ANN then takes seconds.
 
@@ -102,13 +102,13 @@ construction-ppe-images/
 
 ## Phase 4 — Model Training (classical ML)
 
-- [ ] **T4.1** Split train/test using the existing folders (do **not** reshuffle across splits).
-- [ ] **T4.2** Train a **Random Forest** baseline.
-- [ ] **T4.3** Train **XGBoost** (expected best performer on tabular features).
-- [ ] **T4.4** Train **KNN** baseline (for comparison).
-- [ ] **T4.5** Train **ANN / MLPClassifier** (small, e.g. 1–2 hidden layers) for comparison.
-- [ ] **T4.6** Use cross-validation (e.g. 5-fold on train) for hyperparameter tuning.
-- [ ] **T4.7** Save the best model per class to `models/`.
+- [x] **T4.1** Split train/test using the existing folders (do **not** reshuffle across splits).
+- [x] **T4.2** Train a **Random Forest** baseline.
+- [x] **T4.3** Train **XGBoost** (expected best performer on tabular features).
+- [x] **T4.4** Train **KNN** baseline (for comparison).
+- [x] **T4.5** Train **ANN / MLPClassifier** (small, e.g. 1–2 hidden layers) for comparison.
+- [x] **T4.6** Use cross-validation (e.g. 5-fold on train) for hyperparameter tuning.
+- [x] **T4.7** Save the best model per class to `models/`.
 
 > **Tip:** Expected ranking for this feature set: **XGBoost ≈ RF > ANN > KNN**. Use KNN/ANN mainly as comparison baselines.
 
@@ -118,11 +118,11 @@ construction-ppe-images/
 
 ## Phase 5 — Evaluation
 
-- [ ] **T5.1** Compute per-class **precision, recall, F1**, and confusion matrix on the testing split.
-- [ ] **T5.2** Evaluate at the **detection level**: match predicted boxes to ground-truth boxes with IoU ≥ 0.5; compute mAP-like precision/recall.
-- [ ] **T5.3** Compare all four models (RF, XGBoost, KNN, ANN) in one table.
-- [ ] **T5.4** Analyze failure cases (false positives / false negatives) with example images.
-- [ ] **T5.5** Save metrics + plots to `outputs/`.
+- [x] **T5.1** Compute per-class **precision, recall, F1**, and confusion matrix on the testing split.
+- [x] **T5.2** Evaluate at the **detection level**: match predicted boxes to ground-truth boxes with IoU ≥ 0.5; compute mAP-like precision/recall.
+- [x] **T5.3** Compare all four models (RF, XGBoost, KNN, ANN) in one table.
+- [x] **T5.4** Analyze failure cases (false positives / false negatives) with example images.
+- [x] **T5.5** Save metrics + plots to `outputs/`.
 
 > **Tip:** Report both **classification metrics** (on crops) and **detection metrics** (on full images after segmentation) — they tell different stories.
 
@@ -130,11 +130,11 @@ construction-ppe-images/
 
 ## Phase 6 — Inference Pipeline
 
-- [ ] **T6.1** Build end-to-end inference: image → segmentation → candidate boxes → features → classifier → final detections.
-- [ ] **T6.2** Add non-maximum suppression (NMS) to merge overlapping candidate boxes.
-- [ ] **T6.3** Draw labeled boxes (helmet/vest) and save annotated output images.
-- [ ] **T6.4** Measure runtime per image.
-- [ ] **T6.5** Run on a sample of testing images and visually verify.
+- [x] **T6.1** Build end-to-end inference: image → segmentation → candidate boxes → features → classifier → final detections.
+- [x] **T6.2** Add non-maximum suppression (NMS) to merge overlapping candidate boxes.
+- [x] **T6.3** Draw labeled boxes (helmet/vest) and save annotated output images.
+- [x] **T6.4** Measure runtime per image.
+- [x] **T6.5** Run on a sample of testing images and visually verify.
 
 > **Tip:** Keep the segmentation + classifier thresholds configurable in one config file so you can retune without editing code.
 
@@ -142,10 +142,10 @@ construction-ppe-images/
 
 ## Phase 7 — Documentation & Deliverables
 
-- [ ] **T7.1** Write a short README: how to run each phase.
-- [ ] **T7.2** Produce a final results table (model × class × metrics).
-- [ ] **T7.3** Produce a visual gallery of good and bad detections.
-- [ ] **T7.4** Note limitations (white helmets, occlusion, lighting) and possible improvements.
+- [x] **T7.1** Write a short README: how to run each phase.
+- [x] **T7.2** Produce a final results table (model × class × metrics).
+- [x] **T7.3** Produce a visual gallery of good and bad detections.
+- [x] **T7.4** Note limitations (white helmets, occlusion, lighting) and possible improvements.
 
 ---
 

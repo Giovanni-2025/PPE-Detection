@@ -1,0 +1,87 @@
+# Construction PPE - classical CV pipeline configuration.
+# All relative paths are resolved against the folder containing this file.
+# Values written by scripts/02_tune_segmentation.py go to tuned.yaml, which is
+# merged on top of this file at load time (delete tuned.yaml to go back to defaults).
+
+seed: 42
+
+paths:
+  ndjson: ../construction-ppe.ndjson
+  images:
+    training: ../construction-ppe-dataset/images/train
+    testing: ../construction-ppe-dataset/images/val
+  labels: labels
+  crops: crops
+  features: features
+  models: models
+  outputs: outputs
+
+data:
+  split_map: {train: training, val: testing}   # ndjson split -> project split
+  keep_classes: {0: 0, 2: 1}                   # original class id -> new id
+  class_names: {0: helmet, 1: vest}
+  val_fraction: 0.2        # fraction of TRAINING images held out as the validation subset (tuning only)
+  limit_images: null       # e.g. 50 for a quick end-to-end debug run (per split)
+  n_jobs: -1               # parallel workers for image processing
+
+crops:
+  pad: 0.10                # padding margin around each box when saving crops
+  neg_ratio: 2.0           # negatives : positives saved per class
+  neg_iou_max: 0.3
+  montage_n: 64
+
+segmentation:
+  max_side: 1024           # images are resized so that max(H, W) <= max_side
+  blur: bilateral          # bilateral | gaussian | none
+  bilateral: {d: 7, sigma_color: 40, sigma_space: 7}
+  gaussian_kernel: 5
+  lab_mode: none           # how the optional Lab rule is combined with HSV: none | or | and
+  open_kernel: 3
+  skin_ycrcb: [[0, 135, 85], [255, 180, 135]]
+  dedupe_iou: 0.85
+  helmet:
+    close_kernels: [3, 9]
+    box_pad: 0.05
+    min_area_px: 25
+    max_area_frac: 0.12
+    aspect_range: [0.5, 3.0]      # w / h
+    min_solidity: 0.55
+    max_candidates: 120
+    watershed: {enabled: true, min_area_px: 300, max_solidity: 0.85, fg_ratio: 0.55}
+    special_shape: {aspect_range: [0.8, 2.6], min_solidity: 0.75, max_dome_ratio: 1.15, min_support: 0.04}
+    bands:
+      yellow: {hsv: [[18, 100, 130], [34, 255, 255]], lab: [[120, 0, 165], [255, 255, 255]]}
+      orange: {hsv: [[5, 150, 120], [18, 255, 255]], lab: [[90, 150, 150], [255, 255, 255]]}
+      red:    {hsv: [[0, 140, 80], [5, 255, 255], [168, 140, 80], [179, 255, 255]]}
+      blue:   {hsv: [[95, 100, 50], [130, 255, 255]]}
+      green:  {hsv: [[40, 100, 50], [85, 255, 255]]}
+      white:  {hsv: [[0, 0, 170], [179, 45, 255]], special: true}
+      black:  {hsv: [[0, 0, 0], [179, 255, 50]], special: true, enabled: false}
+  vest:
+    close_kernels: [9, 25]
+    box_pad: 0.0
+    min_area_px: 60
+    max_area_frac: 0.6
+    aspect_range: [0.25, 2.5]
+    min_solidity: 0.35
+    max_candidates: 120
+    watershed: {enabled: true, min_area_px: 600, max_solidity: 0.8, fg_ratio: 0.5}
+    bands:
+      hivis_yellow: {hsv: [[26, 110, 130], [48, 255, 255]], lab: [[130, 0, 170], [255, 255, 255]]}
+      orange:       {hsv: [[3, 150, 140], [16, 255, 255]], lab: [[90, 160, 155], [255, 255, 255]]}
+
+features:
+  patch_size: 64
+
+training:
+  neg_ratio: 3.0           # max negatives : positives used for training / crop-level test set
+  cv_folds: 5
+  scoring: average_precision
+  models: [rf, xgb, knn, mlp]
+
+detection:
+  pos_iou: 0.5             # candidate labelled positive if IoU >= pos_iou with a GT box
+  neg_iou: 0.3             # candidate labelled negative if IoU < neg_iou with all GT boxes
+  match_iou: 0.5           # IoU for TP matching during detection evaluation
+  nms_iou: 0.4
+  default_threshold: 0.5   # replaced per model by the threshold tuned on the validation subset
