@@ -12,8 +12,16 @@ All detection logic, preview visualization, and benchmark evaluation live in a s
 PPE-Detection/
 ├── ppe_detection_final.ipynb   # Main PPE detection notebook (helmet + vest)
 ├── requirements.txt            # Python dependencies for running locally
-└── README.md                   # Project documentation
+├── README.md                   # Project overview and quick start
+├── ARCHITECTURE.md             # Algorithm & OpenCV/NumPy pipeline reference
+├── EVALUATION.md               # Benchmark protocol, filter selection & holdout results
+└── USAGE.md                    # Running locally/Colab, custom images & troubleshooting
 ```
+
+### Documentation
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — Detailed breakdown of foreground estimation, search regions, helmet edge/shape verification, reflective-strip detection, and vest filter modes.
+- **[USAGE.md](USAGE.md)** — How to run in Google Colab or locally, test local images or URLs, interpret outputs, and tune modes.
+- **[EVALUATION.md](EVALUATION.md)** — Filter-selection methodology (`136` photos), fresh-photo holdout protocol (`60` photos), reproduction steps, and limitations.
 
 ---
 
