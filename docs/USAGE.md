@@ -1,17 +1,17 @@
 # Usage Guide
 
-This guide explains how to run [`ppe_detection_final.ipynb`](ppe_detection_final.ipynb), test custom photos (from URLs or local disk), and customize detector settings.
+This guide explains how to run [`ppe_detection_final.ipynb`](../ppe_detection_final.ipynb), test custom photos (from URLs or local disk), and customize detector settings.
 
 ---
 
 ## Running the Notebook
 
 ### Google Colab (Fastest)
-1. Upload or open [`ppe_detection_final.ipynb`](ppe_detection_final.ipynb) in Google Colab.
+1. Upload or open [`ppe_detection_final.ipynb`](../ppe_detection_final.ipynb) in Google Colab.
 2. Click **Runtime → Run all**. OpenCV and NumPy are pre-installed in Colab.
 
 ### Local Environment (Windows PowerShell)
-From the repository root (`D:\Projects\PPE-Detection`):
+From the repository root:
 
 ```powershell
 # Create a virtual environment (if not already created)
@@ -32,22 +32,19 @@ jupyter notebook ppe_detection_final.ipynb
 ## Testing Your Own Images
 
 ### 1. From a URL (Built-in Preview Cell)
-In the **Try a linked photo** cell, replace `IMAGE_URL` with any direct image link:
+In **Section 7 (Try a Linked or Local Photo)**, replace `IMAGE_URL` with any direct image link:
 
 ```python
 IMAGE_URL = "https://example.com/worker.jpg"
 photo = decode(IMAGE_URL)
-prediction, boxes, masks = detect(photo)
-print("Helmet, vest:", prediction)
+preview_detection(photo)
 ```
 
 ### 2. From a Local File
-Load any local JPEG/PNG with OpenCV and pass it directly to `detect()`:
+Use the built-in `load_image()` helper (or `cv2.imread`) and pass the image directly to `preview_detection()` or `detect()`:
 
 ```python
-import cv2
-
-photo = cv2.imread("path/to/worker.jpg")
+photo = load_image("path/to/worker.jpg")
 (helmet, vest), (head_box, torso_box), (helmet_mask, fabric_mask, strip_mask) = detect(photo)
 print(f"Helmet: {helmet}, Vest: {vest}")
 ```

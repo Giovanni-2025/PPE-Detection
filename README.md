@@ -13,15 +13,17 @@ PPE-Detection/
 ├── ppe_detection_final.ipynb   # Main PPE detection notebook (helmet + vest)
 ├── requirements.txt            # Python dependencies for running locally
 ├── README.md                   # Project overview and quick start
-├── ARCHITECTURE.md             # Algorithm & OpenCV/NumPy pipeline reference
-├── EVALUATION.md               # Benchmark protocol, filter selection & holdout results
-└── USAGE.md                    # Running locally/Colab, custom images & troubleshooting
+├── .gitignore                  # Git ignore rules for local environments & checkpoints
+└── docs/
+    ├── ARCHITECTURE.md         # Algorithm & OpenCV/NumPy pipeline reference
+    ├── EVALUATION.md           # Benchmark protocol, filter selection & holdout results
+    └── USAGE.md                # Running locally/Colab, custom images & troubleshooting
 ```
 
 ### Documentation
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** — Detailed breakdown of foreground estimation, search regions, helmet edge/shape verification, reflective-strip detection, and vest filter modes.
-- **[USAGE.md](USAGE.md)** — How to run in Google Colab or locally, test local images or URLs, interpret outputs, and tune modes.
-- **[EVALUATION.md](EVALUATION.md)** — Filter-selection methodology (`136` photos), fresh-photo holdout protocol (`60` photos), reproduction steps, and limitations.
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — Detailed breakdown of foreground estimation, search regions, helmet edge/shape verification, reflective-strip detection, and vest filter modes.
+- **[docs/USAGE.md](docs/USAGE.md)** — How to run in Google Colab or locally, test local images or URLs, interpret outputs, and tune modes.
+- **[docs/EVALUATION.md](docs/EVALUATION.md)** — Filter-selection methodology (`136` photos), fresh-photo holdout protocol (`60` photos), reproduction steps, and limitations.
 
 ---
 

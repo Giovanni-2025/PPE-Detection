@@ -1,6 +1,6 @@
 # Evaluation & Benchmarks
 
-This document summarizes how the vest false-alert filter in [`ppe_detection_final.ipynb`](ppe_detection_final.ipynb) was selected and validated, and how to reproduce the holdout test.
+This document summarizes how the vest false-alert filter in [`ppe_detection_final.ipynb`](../ppe_detection_final.ipynb) was selected and validated, and how to reproduce the holdout test.
 
 ---
 
@@ -50,7 +50,7 @@ This document summarizes how the vest false-alert filter in [`ppe_detection_fina
 
 ## 3. Reproducing the Holdout Benchmark
 
-1. Open [`ppe_detection_final.ipynb`](ppe_detection_final.ipynb) in Google Colab or Jupyter.
+1. Open [`ppe_detection_final.ipynb`](../ppe_detection_final.ipynb) in Google Colab or Jupyter.
 2. Run all cells from the top.
 3. In the final code cell, change:
    ```python

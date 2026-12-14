@@ -1,6 +1,6 @@
 # Architecture & Algorithm Reference
 
-This document details the classical computer vision pipeline implemented in [`ppe_detection_final.ipynb`](ppe_detection_final.ipynb). All image processing uses only **OpenCV** (`cv2`) and **NumPy** (`numpy`).
+This document details the classical computer vision pipeline implemented in [`ppe_detection_final.ipynb`](../ppe_detection_final.ipynb). All image processing uses only **OpenCV** (`cv2`) and **NumPy** (`numpy`).
 
 ---
 
