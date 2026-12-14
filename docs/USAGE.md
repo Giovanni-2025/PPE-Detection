@@ -32,7 +32,7 @@ jupyter notebook ppe_detection_final.ipynb
 ## Testing Your Own Images
 
 ### 1. From a URL (Built-in Preview Cell)
-In **Section 7 (Try a Linked or Local Photo)**, replace `IMAGE_URL` with any direct image link:
+In the **Try a Linked or Local Photo** section, replace `IMAGE_URL` with any direct image link:
 
 ```python
 IMAGE_URL = "https://example.com/worker.jpg"
