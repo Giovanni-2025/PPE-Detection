@@ -9,18 +9,4 @@ Only photos labeled for both items qualify. If any worker has the item, the imag
 | Item | TN | FP | FN | TP | Correct | Accuracy |
 |---|---:|---:|---:|---:|---:|---:|
 | Helmet | 11 | 3 | 69 | 42 | 53/125 | 42.4% |
-| Vest (`central_or_color`) | 36 | 26 | 21 | 42 | 78/125 | 62.4% |
-
-## Vest Rule Comparison (125 Photos)
-
-| Rule | Correct | Accuracy |
-|---|---:|---:|
-| **`central_or_color`** *(active)* | **78/125** | **62.4%** |
-| `strong_color` | 79/125 | 63.2% |
-| `original` | 76/125 | 60.8% |
-| `color_only` | 76/125 | 60.8% |
-| `central_strip` | 76/125 | 60.8% |
-| `gap_or_color` | 76/125 | 60.8% |
-| `strip_only` | 75/125 | 60.0% |
-| `color_and_strip` | 75/125 | 60.0% |
-| `strip_in_gap` | 69/125 | 55.2% |
+| Vest | 36 | 26 | 21 | 42 | 78/125 | 62.4% |

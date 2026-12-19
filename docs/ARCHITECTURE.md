@@ -8,7 +8,7 @@ This document details the classical computer vision pipeline implemented in [`pp
 
 `detect(photo)` checks the head and torso separately:
 - **Helmet pass**: calls `find_helmet(photo)` to normalize brightness, extract the head search region, segment helmet colors, and validate helmet shapes.
-- **Vest pass**: runs on the original BGR photo using `region(photo, "torso")` and `VEST_FILTER = "central_or_color"` to extract the torso search box, vest color mask, pale mask, and reflective-strip mask.
+- **Vest pass**: runs on the original BGR photo using `region(photo, "torso")` and `has_vest()` to extract the torso search box, vest color mask, pale mask, and reflective-strip mask.
 
 ```mermaid
 flowchart TD
@@ -23,7 +23,7 @@ flowchart TD
     I --> J["Helmet Decision"]
     G --> K["HSV Vest Fabric + Pale Region Masks"]
     K --> L["Directional Line Opening (Reflective Strips)"]
-    L --> M["vest_rules(central_or_color)"]
+    L --> M["has_vest (central strip or 7x7 opened fabric)"]
     M --> N["Vest Decision"]
 ```
 
@@ -72,7 +72,7 @@ flowchart TD
     - Circularity `4 * pi * area / perimeter^2 >= 0.30`
     - At least `35%` of contour boundary pixels overlap the dilated Canny edge band.
 
-### 5. Vest Segmentation & Reflective Strips (`vest_shape`, `reflective_strips`, `vest_rules`)
+### 5. Vest Segmentation, Reflective Strips & Decision (`vest_shape`, `reflective_strips`, `has_vest`)
 - **Torso Masks**:
   - `fabric`: high-visibility yellow/orange/green (`H in [3, 55], S >= 85, V >= 112`), cleaned via `clean`.
   - `pale`: low-saturation bright regions (`S <= 90, V >= 147`), cleaned via `clean`.
@@ -84,19 +84,8 @@ flowchart TD
 - **Vest Shape Check (`vest_shape`)**:
   - Checks external contours centered in `(0.16W, 0.84W)` with `h >= 0.21H`, `w >= 0.14W`.
   - Passes if area share is in `[0.095, 0.72]`, or in `[0.041, 0.095)` with at least `10%` pale pixels inside its bounding box.
-- **Vest Filter Modes (`vest_rules`)**:
-
-| Mode | Rule |
-| --- | --- |
-| **`central_or_color`** *(default)* | `central_strip or vest_shape(open_7x7(fabric), pale)` |
-| `original` | `vest_shape(fabric, pale) or any(strips)` |
-| `strip_only` | `any(strips)` |
-| `color_only` | `vest_shape(fabric, pale)` |
-| `color_and_strip` | `vest_shape(fabric, pale) and any(strips)` |
-| `central_strip` | `strips` intersects central torso box (`y: 12%–88%`, `x: 20%–80%`) |
-| `strong_color` | `vest_shape(open_7x7(fabric), pale)` |
-| `strip_in_gap` | `central_strip` and strip pixels are flanked by fabric along at least one axis |
-| `gap_or_color` | `(central_strip and gap_support) or vest_shape(open_7x7(fabric), pale)` |
+- **Final Vest Decision (`has_vest`)**:
+  - Accepts a vest if a reflective strip overlaps the central torso box (`y: 12%–88%`, `x: 20%–80%`), **or** if `vest_shape()` still passes after applying a `7×7` morphological opening to `fabric`.
 
 ---
 
@@ -104,8 +93,7 @@ flowchart TD
 
 `detect(photo)` returns a dictionary with:
 - `"helmet"`: `bool` — final helmet detection decision.
-- `"vest"`: `bool` — final vest decision from `rules[VEST_FILTER]`.
-- `"rules"`: `dict[str, bool]` — outcomes for all nine vest rules.
+- `"vest"`: `bool` — final vest decision from `has_vest()`.
 - `"head"`, `"torso"`: `(left, top, right, bottom)` search boxes in original image coordinates.
 - `"helmet_masks"`: `[raw_helmet, accepted_helmet]` binary masks.
 - `"vest_masks"`: `[raw_vest, cleaned_fabric, reflective_strips]` binary masks.
