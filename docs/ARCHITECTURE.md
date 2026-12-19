@@ -6,24 +6,24 @@ This document details the classical computer vision pipeline implemented in [`pp
 
 ## End-to-End Pipeline
 
-`detect(image)` runs two coordinated passes of `predict_ppe`:
-- **Helmet pass**: preprocesses the image with `HELMET_MODE = "equalize_smooth"` and extracts the helmet decision, head search box, and helmet mask.
+`detect(image)` checks the head and torso separately:
+- **Helmet pass**: preprocesses the image with `find_helmet` and extracts the helmet decision, head search box, and helmet mask.
 - **Vest pass**: runs on the unpreprocessed image with `VEST_FILTER = "central_or_color"` and extracts the vest decision, torso search box, vest color mask, and reflective-strip mask.
 
 ```mermaid
 flowchart TD
-    A["Input BGR Image (>= 32x32)"] --> B["Helmet Pass: preprocess(equalize_smooth)"]
+    A["Input BGR Image (>= 32x32)"] --> B["Helmet Pass: find_helmet"]
     A --> C["Vest Pass: original BGR image"]
     B --> D["Resize (max side 320px) + 3x3 Median Blur"]
     C --> E["Resize (max side 320px) + 5x5 Median Blur (torso)"]
     D --> F["Foreground Estimation + Head ROI"]
     E --> G["Foreground Estimation + Torso ROI"]
-    F --> H["HSV Thresholding (White/Otsu, Yellow, Blue, Red)"]
+    F --> H["HSV Thresholding (White, Yellow, Blue, Red)"]
     H --> I["Morphological Close/Open + Canny Edge Check"]
     I --> J["Helmet Decision"]
     G --> K["HSV Vest Fabric + Pale Region Masks"]
     K --> L["Directional Line Opening (Reflective Strips)"]
-    L --> M["filter_vest(central_or_color)"]
+    L --> M["vest_rules(central_or_color)"]
     M --> N["Vest Decision"]
 ```
 
@@ -31,21 +31,21 @@ flowchart TD
 
 ## Stage-by-Stage Breakdown
 
-### 1. Input Validation & Resizing (`predict_ppe`)
+### 1. Input Validation & Resizing (`region`)
 - Validates that the input is a 3-channel BGR image at least `32 × 32` pixels.
 - Downscales the image with `cv2.INTER_AREA` so the longest side is at most `320 px` (`scale = min(1.0, 320 / max(height, width))`).
 - Applies a `3 × 3` median blur for general foreground/head processing and a `5 × 5` median blur for torso HSV segmentation.
 
-### 2. Plain-Background Foreground Estimation (`foreground_on_plain_background`)
+### 2. Plain-Background Foreground Estimation (`foreground`)
 - Samples border pixels (top, bottom, left, right edges) and computes their median BGR color.
 - If at least `60%` of border pixels are within a max-channel distance `< 36` of the median, the image is treated as having a plain background.
-- Thresholds the per-pixel distance map with Otsu's method, cleans it morphologically (`clean`: `3×3` open then close), and keeps the largest external contour if:
+- Thresholds the per-pixel distance map at a fixed distance of 36, cleans it morphologically (`clean`: `3×3` open then close), and keeps the largest external contour if:
   - Height `>= 0.40 * image_height`
   - Horizontal center lies in `(0.18, 0.82) * image_width`
   - Area share lies in `(0.08, 0.80)` of the image
 - Dilates the filled contour twice (`3×3` kernel) to produce the foreground mask and bounding box `bounds`.
 
-### 3. Head & Torso Search Regions (`search_regions`)
+### 3. Head & Torso Search Regions (`region`)
 - **With foreground bounds `(x, y, w, h)`**:
   - **Head box**: `[x - 0.10w, y - 0.09h]` to `[x + 1.10w, y + 0.33h]` (clamped to image bounds)
   - **Torso box**: `[x, y + 0.22h]` to `[x + w, y + 0.76h]`
@@ -53,16 +53,15 @@ flowchart TD
   - **Head box**: `x in [0.15W, 0.85W]`, `y in [0, 0.37H]`
   - **Torso box**: `x in [0.14W, 0.86W]`, `y in [0.23H, 0.78H]`
 
-### 4. Helmet Preprocessing & Detection (`preprocess`, `helmet_candidate`)
+### 4. Helmet Preprocessing & Detection (`find_helmet`, `helmet_candidate`)
 - **Preprocessing (`equalize_smooth`)**:
   - Converts BGR → YCrCb, applies `cv2.equalizeHist` to the luminance (`Y`) channel only, blends `0.55 * original + 0.45 * equalized`, converts back to BGR, and applies a `3 × 3` Gaussian blur.
-  - Other supported modes in `preprocess`: `original`, `gaussian`, `median`, `sharpen`, `smooth_equalize`, `gamma_light`, `gamma_dark`, `equalize`.
 - **Color Segmentation (HSV on head ROI)**:
-  - **White**: low saturation (`S <= 78`) and adaptive value `V >= max(137, otsu(V))`
+  - **White**: low saturation (`S <= 78`) and fixed value `V >= 137`
   - **Yellow**: `H in [12, 44], S >= 86, V >= 110`
   - **Blue**: `H in [87, 132], S >= 110, V >= 86`
   - **Red**: `H in [0, 9] U [167, 179], S >= 145, V >= 111`
-- **Mask Cleanup (`gear_mask`, `close_first=True`)**: intersects with `head_fg` (when foreground covers `>= 12%` of the ROI), then applies `3×3` closing followed by `3×3` opening.
+- **Mask Cleanup (`clean`, `helmet=True`)**: intersects with `head_fg` (when foreground covers `>= 12%` of the ROI), then applies `3×3` closing followed by `3×3` opening.
 - **Shape & Edge Verification (`helmet_candidate`)**:
   - Computes Canny edges (`55, 125`) on the grayscale head ROI and dilates by `3×3`.
   - Accepts a contour only if all criteria hold:
@@ -73,10 +72,10 @@ flowchart TD
     - Circularity `4 * pi * area / perimeter^2 >= 0.30`
     - At least `35%` of contour boundary pixels overlap the dilated Canny edge band.
 
-### 5. Vest Segmentation & Reflective Strips (`vest_shape`, `reflective_strips`, `filter_vest`)
+### 5. Vest Segmentation & Reflective Strips (`vest_shape`, `reflective_strips`, `vest_rules`)
 - **Torso Masks**:
-  - `fabric`: high-visibility yellow/orange/green (`H in [3, 55], S >= 85, V >= 112`), cleaned via `gear_mask`.
-  - `pale`: low-saturation bright regions (`S <= 90, V >= 147`), cleaned via `gear_mask`.
+  - `fabric`: high-visibility yellow/orange/green (`H in [3, 55], S >= 85, V >= 112`), cleaned via `clean`.
+  - `pale`: low-saturation bright regions (`S <= 90, V >= 147`), cleaned via `clean`.
 - **Reflective Strip Detection (`reflective_strips`)**:
   - Combines `fabric` with red vest fabric (`H in [0, 5] U [162, 179], S >= 125, V >= 100`) and requires total fabric `>= 4.5%` of the torso ROI.
   - Restricts candidate bright pixels (`pale`, plus bright yellow near red fabric) to a neighborhood around the colored fabric (`radius = max(2, round(0.055 * width))`).
@@ -85,7 +84,7 @@ flowchart TD
 - **Vest Shape Check (`vest_shape`)**:
   - Checks external contours centered in `(0.16W, 0.84W)` with `h >= 0.21H`, `w >= 0.14W`.
   - Passes if area share is in `[0.095, 0.72]`, or in `[0.041, 0.095)` with at least `10%` pale pixels inside its bounding box.
-- **Vest Filter Modes (`filter_vest`)**:
+- **Vest Filter Modes (`vest_rules`)**:
 
 | Mode | Rule |
 | --- | --- |

@@ -16,29 +16,29 @@ PPE-Detection/
 ├── .gitignore                  # Git ignore rules for local environments & checkpoints
 └── docs/
     ├── ARCHITECTURE.md         # Algorithm & OpenCV/NumPy pipeline reference
-    ├── EVALUATION.md           # Benchmark protocol, filter selection & holdout results
+    ├── EVALUATION.md           # RF100 evaluation and scoring
     └── USAGE.md                # Running locally/Colab, custom images & troubleshooting
 ```
 
 ### Documentation
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — Detailed breakdown of foreground estimation, search regions, helmet edge/shape verification, reflective-strip detection, and vest filter modes.
-- **[docs/USAGE.md](docs/USAGE.md)** — How to run in Google Colab or locally, test local images or URLs, interpret outputs, and tune modes.
-- **[docs/EVALUATION.md](docs/EVALUATION.md)** — Filter-selection methodology (`136` photos), fresh-photo holdout protocol (`60` photos), reproduction steps, and limitations.
+- **[docs/USAGE.md](docs/USAGE.md)** — How to run in Google Colab or locally, test local images, interpret outputs, and adjust the color thresholds.
+- **[docs/EVALUATION.md](docs/EVALUATION.md)** — RF100 sampling, confusion matrices and limitations.
 
 ---
 
 ## How It Works
 
 1. **Foreground & Search Regions**:
-   - Estimates the background color from border pixels on plain backgrounds using Otsu thresholding (`foreground_on_plain_background`).
-   - Defines head and torso search boxes (`search_regions`) relative to the detected foreground (or full image fallback).
-2. **Helmet Detection (`HELMET_MODE = "equalize_smooth"`)**:
-   - Applies YCrCb luminance histogram equalization (55% original / 45% equalized) followed by `3×3` Gaussian smoothing (`preprocess`).
-   - Segments candidate helmet colors in HSV (white via adaptive Otsu value thresholding, yellow, blue, and red), cleans masks morphologically, and filters contours by area share, aspect ratio, position, extent, circularity, and Canny edge alignment (`helmet_candidate`).
+   - Estimates the background color from border pixels on plain backgrounds using a fixed distance threshold of 36 (`foreground`).
+   - Defines head and torso search boxes (`region`) relative to the detected foreground (or full image fallback).
+2. **Helmet Detection (`find_helmet`)**:
+   - Applies YCrCb luminance histogram equalization (55% original / 45% equalized) followed by `3×3` Gaussian smoothing (`find_helmet`).
+   - Segments candidate helmet colors in HSV (white with a fixed value floor of 137, yellow, blue, and red), cleans masks morphologically, and filters contours by area share, aspect ratio, position, extent, circularity, and Canny edge alignment (`helmet_candidate`).
 3. **Vest Detection (`VEST_FILTER = "central_or_color"`)**:
    - Applies a `5×5` median filter and HSV segmentation for high-visibility fabric and pale/bright regions.
    - Detects elongated reflective strips near vest-colored fabric using directional morphological opening (`reflective_strips`).
-   - Reduces false alerts with the `central_or_color` rule (`filter_vest`): a detection passes if a reflective strip reaches the central torso box, or if the vest color mask still qualifies after `7×7` morphological opening.
+   - Reduces false alerts with the `central_or_color` rule (`vest_rules`): a detection passes if a reflective strip reaches the central torso box, or if the vest color mask still qualifies after `7×7` morphological opening.
 
 ---
 
@@ -47,8 +47,7 @@ PPE-Detection/
 ### Option 1: Google Colab
 1. Open `ppe_detection_final.ipynb` in Google Colab.
 2. Run the cells from top to bottom.
-3. Replace `IMAGE_URL` in the preview cell to test another photo.
-4. Set `RUN_FRESH_TEST = True` in the final cell to rerun the 60-photo holdout comparison.
+3. Change `example_numbers` to preview other RF100 test photos. The desktop picker requires a local kernel.
 
 ### Option 2: Locally
 From the repository root:
@@ -66,29 +65,6 @@ jupyter notebook ppe_detection_final.ipynb
 
 ---
 
-## Evaluation Results
+## RF100 online evaluation
 
-### Vest Filter Selection (136 Photos)
-
-Compared the original vest rule and eight variants across 96 original photos plus 40 vest photos. Qualifying rules had to reduce false alerts while losing at most 6 correct vest detections.
-
-| Filter | False alerts | Missed vests | Correct |
-| --- | ---: | ---: | ---: |
-| `original` | 37 | 22 | 77/136 |
-| `strip_only` | 29 | 33 | 74/136 |
-| `color_only` | 26 | 31 | 79/136 |
-| `color_and_strip` | 18 | 42 | 76/136 |
-| `central_strip` | 22 | 38 | 76/136 |
-| `strong_color` | 24 | 36 | 76/136 |
-| **`central_or_color`** *(selected)* | **29** | **25** | **82/136** |
-| `strip_in_gap` | 16 | 48 | 72/136 |
-| `gap_or_color` | 28 | 29 | 79/136 |
-
-### Fresh-Photo Holdout Check (60 Photos)
-
-Evaluated on 30 vest and 30 no-vest centered-person photos from the [RF100 Construction Safety dataset](https://huggingface.co/datasets/Francesco/construction-safety-gsnvb), screened for near-duplicates against the selection set.
-
-| Rule | False alerts | Missed vests | Correct |
-| --- | ---: | ---: | ---: |
-| Previous (`original`) | 12/30 | 8/30 | 40/60 |
-| **Updated (`central_or_color`)** | **11/30** | **8/30** | **41/60** |
+Run the notebook with internet access. It requests 125 images from [RF100 Construction Safety](https://huggingface.co/datasets/Francesco/construction-safety-gsnvb) into memory and applies the same manual thresholds and OpenCV filters to each one. It saves no archive, image folder or CSV. The three examples come from the same 125 photos. See [evaluation](docs/EVALUATION.md) for scoring and limitations.

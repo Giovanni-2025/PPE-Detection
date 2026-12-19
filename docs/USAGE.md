@@ -1,6 +1,6 @@
 # Usage Guide
 
-This guide explains how to run [`ppe_detection_final.ipynb`](../ppe_detection_final.ipynb), test custom photos (from URLs or local disk), and customize detector settings.
+This guide explains how to run [`ppe_detection_final.ipynb`](../ppe_detection_final.ipynb), test custom photos (from local disk), and customize detector settings.
 
 ---
 
@@ -29,59 +29,15 @@ jupyter notebook ppe_detection_final.ipynb
 
 ---
 
-## Testing Your Own Images
+## RF100 evaluation
 
-### 1. From a URL (Built-in Preview Cell)
-In the **Try a Linked or Local Photo** section, replace `IMAGE_URL` with any direct image link:
+Run the notebook with internet access. The online metadata provides current labels and temporary links. Only the 125 sampled photos are fetched into RAM. If a link expires, rerun section 5 and then section 6. Saving notebook outputs can embed preview images. Clear the preview outputs first if you want to avoid that.
 
-```python
-IMAGE_URL = "https://example.com/worker.jpg"
-photo = decode(IMAGE_URL)
-preview_detection(photo)
-```
+The manual settings cell defines the HSV ranges. Edit `region` to change head and torso proportions. To inspect other sampled images, edit `example_numbers` using positions 1 through 125. The optional PC picker runs after evaluation.
 
-### 2. From a Local File
-Use the built-in `load_image()` helper (or `cv2.imread`) and pass the image directly to `preview_detection()` or `detect()`:
+## Testing your own images
 
-```python
-photo = load_image("path/to/worker.jpg")
-(helmet, vest), (head_box, torso_box), (helmet_mask, fabric_mask, strip_mask) = detect(photo)
-print(f"Helmet: {helmet}, Vest: {vest}")
-```
+Use a local Python kernel with Tkinter. The picker runs after the evaluation. Select one or more photos or cancel to skip. Alternatively, set `local_path` to a file on the machine running Python. These images stay separate from RF100. To score them, fill in `local_labels` using the actual helmet and vest values.
 
-> **Note**: Images must be 3-channel color (BGR) and at least `32 × 32` pixels; otherwise `predict_ppe` raises a `ValueError`.
+The preview shows the two search regions, raw and filtered helmet masks, and raw vest color, cleaned fabric and reflective strips. The vest decision combines the cleaned regions with the strip checks.
 
----
-
-## Understanding the Outputs
-
-`detect(image)` returns a 3-tuple:
-
-1. **`prediction`**: `(helmet: bool, vest: bool)` — final binary detection decisions.
-2. **`boxes`**: `(head_box, torso_box)` — `(x1, y1, x2, y2)` pixel coordinates in the original image resolution.
-   - In the preview visualization, the head search box is drawn in blue/cyan `(255, 150, 0)` and the torso search box in green `(0, 220, 75)`.
-3. **`masks`**: `(helmet_mask, fabric, strips)` — binary masks (in resized ROI coordinates) showing accepted helmet contours, thresholded vest color regions, and detected reflective strips prior to the final vest filter decision.
-
----
-
-## Customizing Modes
-
-You can experiment with preprocessing and vest filter variants by editing the two constants in the configuration cell:
-
-```python
-HELMET_MODE = "equalize_smooth"   # Options: original, gaussian, median, sharpen,
-                                  # smooth_equalize, gamma_light, gamma_dark,
-                                  # equalize, equalize_smooth
-
-VEST_FILTER = "central_or_color"  # Options: original, strip_only, color_only,
-                                  # color_and_strip, central_strip, strong_color,
-                                  # central_or_color, strip_in_gap, gap_or_color
-```
-
----
-
-## Troubleshooting
-
-- **`ValueError: Use a color image at least 32 × 32 pixels.`** — Ensure `cv2.imread` found the file (`photo is not None`) and the image is RGB/BGR (3 channels) with width and height `>= 32`.
-- **`ValueError: Image could not be decoded.`** — The URL did not return a valid image payload (check for HTML login/redirect pages).
-- **HTTP 429 rate-limit errors** — `fetch(url)` automatically retries up to 3 times with backoff (`4s`, `8s`). If Hugging Face still throttles requests during `check_fresh()`, wait a moment and re-run.
