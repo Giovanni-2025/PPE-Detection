@@ -6,9 +6,9 @@ This document details the classical computer vision pipeline implemented in [`pp
 
 ## End-to-End Pipeline
 
-`detect(image)` checks the head and torso separately:
-- **Helmet pass**: preprocesses the image with `find_helmet` and extracts the helmet decision, head search box, and helmet mask.
-- **Vest pass**: runs on the unpreprocessed image with `VEST_FILTER = "central_or_color"` and extracts the vest decision, torso search box, vest color mask, and reflective-strip mask.
+`detect(photo)` checks the head and torso separately:
+- **Helmet pass**: calls `find_helmet(photo)` to normalize brightness, extract the head search region, segment helmet colors, and validate helmet shapes.
+- **Vest pass**: runs on the original BGR photo using `region(photo, "torso")` and `VEST_FILTER = "central_or_color"` to extract the torso search box, vest color mask, pale mask, and reflective-strip mask.
 
 ```mermaid
 flowchart TD
@@ -31,10 +31,10 @@ flowchart TD
 
 ## Stage-by-Stage Breakdown
 
-### 1. Input Validation & Resizing (`region`)
-- Validates that the input is a 3-channel BGR image at least `32 × 32` pixels.
-- Downscales the image with `cv2.INTER_AREA` so the longest side is at most `320 px` (`scale = min(1.0, 320 / max(height, width))`).
-- Applies a `3 × 3` median blur for general foreground/head processing and a `5 × 5` median blur for torso HSV segmentation.
+### 1. Input Validation & Resizing (`detect`, `region`)
+- `detect(photo)` verifies that `photo` is not `None` and that its shortest side is at least `32` pixels (`read_photo()` decodes inputs as 3-channel BGR via `cv2.IMREAD_COLOR`).
+- `region(image, part)` downscales the image with `cv2.INTER_AREA` so the longest side is at most `320 px` (`scale = min(1, 320 / max(height, width))`).
+- Applies a `3 × 3` median blur for foreground/head processing and a `5 × 5` median blur for torso HSV segmentation.
 
 ### 2. Plain-Background Foreground Estimation (`foreground`)
 - Samples border pixels (top, bottom, left, right edges) and computes their median BGR color.
@@ -54,14 +54,14 @@ flowchart TD
   - **Torso box**: `x in [0.14W, 0.86W]`, `y in [0.23H, 0.78H]`
 
 ### 4. Helmet Preprocessing & Detection (`find_helmet`, `helmet_candidate`)
-- **Preprocessing (`equalize_smooth`)**:
+- **Brightness Normalization**:
   - Converts BGR → YCrCb, applies `cv2.equalizeHist` to the luminance (`Y`) channel only, blends `0.55 * original + 0.45 * equalized`, converts back to BGR, and applies a `3 × 3` Gaussian blur.
-- **Color Segmentation (HSV on head ROI)**:
+- **Color Segmentation (HSV on head ROI via `HELMET_HSV` & `color_mask`)**:
   - **White**: low saturation (`S <= 78`) and fixed value `V >= 137`
   - **Yellow**: `H in [12, 44], S >= 86, V >= 110`
   - **Blue**: `H in [87, 132], S >= 110, V >= 86`
   - **Red**: `H in [0, 9] U [167, 179], S >= 145, V >= 111`
-- **Mask Cleanup (`clean`, `helmet=True`)**: intersects with `head_fg` (when foreground covers `>= 12%` of the ROI), then applies `3×3` closing followed by `3×3` opening.
+- **Mask Cleanup (`clean`, `helmet=True`)**: intersects with the cropped foreground mask (when foreground covers `>= 12%` of the ROI), then applies `3×3` closing followed by `3×3` opening.
 - **Shape & Edge Verification (`helmet_candidate`)**:
   - Computes Canny edges (`55, 125`) on the grayscale head ROI and dilates by `3×3`.
   - Accepts a contour only if all criteria hold:
@@ -88,12 +88,24 @@ flowchart TD
 
 | Mode | Rule |
 | --- | --- |
+| **`central_or_color`** *(default)* | `central_strip or vest_shape(open_7x7(fabric), pale)` |
 | `original` | `vest_shape(fabric, pale) or any(strips)` |
 | `strip_only` | `any(strips)` |
 | `color_only` | `vest_shape(fabric, pale)` |
-| `color_and_strip` | `color and band` |
+| `color_and_strip` | `vest_shape(fabric, pale) and any(strips)` |
 | `central_strip` | `strips` intersects central torso box (`y: 12%–88%`, `x: 20%–80%`) |
 | `strong_color` | `vest_shape(open_7x7(fabric), pale)` |
-| **`central_or_color`** *(default)* | `central_strip or vest_shape(open_7x7(fabric), pale)` |
 | `strip_in_gap` | `central_strip` and strip pixels are flanked by fabric along at least one axis |
 | `gap_or_color` | `(central_strip and gap_support) or vest_shape(open_7x7(fabric), pale)` |
+
+---
+
+## Return Value (`detect`)
+
+`detect(photo)` returns a dictionary with:
+- `"helmet"`: `bool` — final helmet detection decision.
+- `"vest"`: `bool` — final vest decision from `rules[VEST_FILTER]`.
+- `"rules"`: `dict[str, bool]` — outcomes for all nine vest rules.
+- `"head"`, `"torso"`: `(left, top, right, bottom)` search boxes in original image coordinates.
+- `"helmet_masks"`: `[raw_helmet, accepted_helmet]` binary masks.
+- `"vest_masks"`: `[raw_vest, cleaned_fabric, reflective_strips]` binary masks.
