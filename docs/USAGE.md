@@ -31,7 +31,7 @@ jupyter notebook ppe_detection_final.ipynb
 
 ## RF100 evaluation
 
-Run the notebook with internet access. The online metadata provides current labels and temporary links. Only the 125 sampled photos are fetched into RAM. If a link expires, rerun section 5 and then section 6. Saving notebook outputs can embed preview images. Clear the preview outputs first if you want to avoid that.
+Open the notebook from the project folder. Step 5 reads the photos and their labels from `rf100_photos/`. All 125 photos are stored together and can be loaded offline. Saving notebook outputs can embed preview images. Clear the preview outputs first if you want to avoid that.
 
 Section 1 defines the manual settings (`HELMET_HSV`, `VEST_HSV`, and `BACKGROUND_DISTANCE`). Edit `region()` in section 2 to change head and torso proportions. To inspect other sampled images in section 7, edit `example_numbers` using positions `1` through `125`.
 

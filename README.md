@@ -65,9 +65,9 @@ jupyter notebook ppe_detection_final.ipynb
 
 ---
 
-## RF100 online evaluation
+## RF100 evaluation
 
-Run the notebook with internet access. It requests 125 images (`test`: 10, `train`: 104, `validation`: 11) from [RF100 Construction Safety](https://huggingface.co/datasets/Francesco/construction-safety-gsnvb) into memory and applies the same manual thresholds and OpenCV filters to each one. It saves no archive, image folder or CSV. The three preview examples in step 7 come from the same 125 photos. To test only your own local pictures, run steps 1–4 and then step 8.
+The notebook reads 125 photos and their labels from `rf100_photos/`. All photos are in one folder and can be used offline. Open the notebook from the project folder. Git excludes the photos so they stay out of the repository. Dataset source [RF100 Construction Safety](https://huggingface.co/datasets/Francesco/construction-safety-gsnvb). The three preview examples in step 7 come from the same 125 photos. To test only your own local pictures, run steps 1–4 and then step 8.
 
 - **Helmet accuracy**: `53/125` (`42.4%`)
 - **Vest accuracy**: `78/125` (`62.4%`)
