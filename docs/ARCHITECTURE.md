@@ -8,7 +8,7 @@ This document details the classical computer vision pipeline implemented in [`pp
 
 `detect(photo)` checks the head and torso separately:
 - **Helmet pass**: calls `find_helmet(photo)` to normalize brightness, extract the head search region, segment helmet colors, and validate helmet shapes.
-- **Vest pass**: runs on the original BGR photo using `region(photo, "torso")` and `has_vest()` to extract the torso search box, vest color mask, pale mask, and reflective-strip mask.
+- **Vest pass**: runs on the original BGR photo using `region(photo, "torso")` and `has_vest()` to extract the torso search box, vest color mask, white/silver mask, and reflective-strip mask.
 
 ```mermaid
 flowchart TD
@@ -21,9 +21,9 @@ flowchart TD
     F --> H["HSV Thresholding (White, Yellow, Blue, Red)"]
     H --> I["Morphological Close/Open + Canny Edge Check"]
     I --> J["Helmet Decision"]
-    G --> K["HSV Vest Fabric + Pale Region Masks"]
+    G --> K["HSV Vest Color and White/Silver Masks"]
     K --> L["Directional Line Opening (Reflective Strips)"]
-    L --> M["has_vest (central strip or 7x7 opened fabric)"]
+    L --> M["has_vest (central strip or 7x7 opened color mask)"]
     M --> N["Vest Decision"]
 ```
 
@@ -74,18 +74,18 @@ flowchart TD
 
 ### 5. Vest Segmentation, Reflective Strips & Decision (`vest_shape`, `reflective_strips`, `has_vest`)
 - **Torso Masks**:
-  - `fabric`: high-visibility yellow/orange/green (`H in [3, 55], S >= 85, V >= 112`), cleaned via `clean`.
-  - `pale`: low-saturation bright regions (`S <= 90, V >= 147`), cleaned via `clean`.
+  - `orange_yellow_green`: high-visibility yellow/orange/green (`H in [3, 55], S >= 85, V >= 112`), cleaned via `clean`.
+  - `white_silver`: low-saturation bright regions (`S <= 90, V >= 147`), cleaned via `clean`.
 - **Reflective Strip Detection (`reflective_strips`)**:
-  - Combines `fabric` with red vest fabric (`H in [0, 5] U [162, 179], S >= 125, V >= 100`) and requires total fabric `>= 4.5%` of the torso ROI.
-  - Restricts candidate bright pixels (`pale`, plus bright yellow near red fabric) to a neighborhood around the colored fabric (`radius = max(2, round(0.055 * width))`).
+  - Combines `orange_yellow_green` with red vest pixels (`H in [0, 5] U [162, 179], S >= 125, V >= 100`) and requires total color coverage `>= 4.5%` of the torso ROI.
+  - Restricts candidate bright pixels (`white_silver`, plus bright yellow near red pixels) to a neighborhood around the colored pixels (`radius = max(2, round(0.055 * width))`).
   - Applies directional morphological opening with 4 line kernels (horizontal, vertical, and two diagonals of length `max(5, round(0.10 * width))`).
-  - Accepts elongated contours (`long >= 0.15 * width`, `1 <= short <= 0.055 * height`, `long >= 3 * short`) that have at least `22%` local colored fabric support around their bounding box.
+  - Accepts elongated contours (`long >= 0.15 * width`, `1 <= short <= 0.055 * height`, `long >= 3 * short`) that have at least `22%` local colored pixels support around their bounding box.
 - **Vest Shape Check (`vest_shape`)**:
   - Checks external contours centered in `(0.16W, 0.84W)` with `h >= 0.21H`, `w >= 0.14W`.
-  - Passes if area share is in `[0.095, 0.72]`, or in `[0.041, 0.095)` with at least `10%` pale pixels inside its bounding box.
+  - Passes if area share is in `[0.095, 0.72]`, or in `[0.041, 0.095)` with at least `10%` white/silver pixels inside its bounding box.
 - **Final Vest Decision (`has_vest`)**:
-  - Accepts a vest if a reflective strip overlaps the central torso box (`y: 12%–88%`, `x: 20%–80%`), **or** if `vest_shape()` still passes after applying a `7×7` morphological opening to `fabric`.
+  - Accepts a vest if a reflective strip overlaps the central torso box (`y: 12%–88%`, `x: 20%–80%`), **or** if `vest_shape()` still passes after applying a `7×7` morphological opening to `orange_yellow_green`.
 
 ---
 
@@ -96,4 +96,4 @@ flowchart TD
 - `"vest"`: `bool` — final vest decision from `has_vest()`.
 - `"head"`, `"torso"`: `(left, top, right, bottom)` search boxes in original image coordinates.
 - `"helmet_masks"`: `[raw_helmet, accepted_helmet]` binary masks.
-- `"vest_masks"`: `[raw_vest, cleaned_fabric, reflective_strips]` binary masks.
+- `"vest_masks"`: `[raw_orange_yellow_green, orange_yellow_green, reflective_strips]` binary masks.

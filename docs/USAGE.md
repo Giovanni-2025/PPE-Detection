@@ -44,5 +44,5 @@ Use a local Python kernel with Tkinter for the file picker dialog (hold `Ctrl` f
 The `preview()` display shows:
 - The photo with **blue** (head) and **green** (torso) search boxes.
 - **Helmet masks**: raw color mask vs. accepted helmet shapes.
-- **Vest masks**: raw vest color, cleaned fabric, and detected reflective strips.
+- **Vest masks**: raw vest color, cleaned orange/yellow/green mask, and detected reflective strips.
 

@@ -36,8 +36,8 @@ PPE-Detection/
    - Applies YCrCb luminance histogram equalization (55% original / 45% equalized) followed by `3×3` Gaussian smoothing (`find_helmet`).
    - Segments candidate helmet colors in HSV (white with a fixed value floor of 137, yellow, blue, and red), cleans masks morphologically, and filters contours by area share, aspect ratio, position, extent, circularity, and Canny edge alignment (`helmet_candidate`).
 3. **Vest Detection (`has_vest`)**:
-   - Applies a `5×5` median filter and HSV segmentation for high-visibility fabric and pale/bright regions.
-   - Detects elongated reflective strips near vest-colored fabric using directional morphological opening (`reflective_strips`).
+   - Applies a `5×5` median filter and HSV segmentation for high-visibility colors and white/silver and other bright regions.
+   - Detects elongated reflective strips near vest-colored pixels using directional morphological opening (`reflective_strips`).
    - Reduces false alerts in `has_vest()`: a vest is accepted if a reflective strip reaches the central torso box, or if the vest color mask still qualifies after `7×7` morphological opening.
 
 ---
