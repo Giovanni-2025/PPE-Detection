@@ -33,7 +33,7 @@ PPE-Detection/
    - Estimates the background color from border pixels on plain backgrounds using a fixed distance threshold of 36 (`foreground`).
    - Defines head and torso search boxes (`region`) relative to the detected foreground (or full image fallback).
 2. **Helmet Detection (`find_helmet`)**:
-   - Applies YCrCb luminance histogram equalization (55% original / 45% equalized) followed by `3×3` Gaussian smoothing (`find_helmet`).
+   - Applies HSV V-channel histogram equalization (55% original / 45% equalized) followed by `3×3` Gaussian smoothing (`find_helmet`).
    - Segments candidate helmet colors in HSV (white with a fixed value floor of 137, yellow, blue, and red), cleans masks morphologically, and filters contours by area share, aspect ratio, position, extent, circularity, and Canny edge alignment (`helmet_candidate`).
 3. **Vest Detection (`has_vest`)**:
    - Applies a `5×5` median filter and HSV segmentation for high-visibility colors and white/silver and other bright regions.

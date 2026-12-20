@@ -55,7 +55,7 @@ flowchart TD
 
 ### 4. Helmet Preprocessing & Detection (`find_helmet`, `helmet_candidate`)
 - **Brightness Normalization**:
-  - Converts BGR → YCrCb, applies `cv2.equalizeHist` to the luminance (`Y`) channel only, blends `0.55 * original + 0.45 * equalized`, converts back to BGR, and applies a `3 × 3` Gaussian blur.
+  - Converts BGR → HSV, applies `cv2.equalizeHist` to the value (`V`) channel only, blends `0.55 * original + 0.45 * equalized`, converts back to BGR, and applies a `3 × 3` Gaussian blur.
 - **Color Segmentation (HSV on head ROI via `HELMET_HSV` & `color_mask`)**:
   - **White**: low saturation (`S <= 78`) and fixed value `V >= 137`
   - **Yellow**: `H in [12, 44], S >= 86, V >= 110`
