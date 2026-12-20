@@ -14,7 +14,8 @@ This document details the classical computer vision pipeline implemented in [`pp
 flowchart TD
     A["Input BGR Image (>= 32x32)"] --> B["Helmet Pass: find_helmet"]
     A --> C["Vest Pass: original BGR image"]
-    B --> D["Resize (max side 320px) + 3x3 Median Blur"]
+    B --> B1["V-Channel Eq (55/45) + 3x3 Gaussian Blur"]
+    B1 --> D["Resize (max side 320px) + 3x3 Median Blur"]
     C --> E["Resize (max side 320px) + 5x5 Median Blur (torso)"]
     D --> F["Foreground Estimation + Head ROI"]
     E --> G["Foreground Estimation + Torso ROI"]

@@ -69,7 +69,7 @@ jupyter notebook ppe_detection_final.ipynb
 
 The notebook reads 125 photos and their labels from `rf100_photos/`. All photos are in one folder and can be used offline. Open the notebook from the project folder. Git excludes the photos so they stay out of the repository. Dataset source [RF100 Construction Safety](https://huggingface.co/datasets/Francesco/construction-safety-gsnvb). The three preview examples in step 7 come from the same 125 photos. To test only your own local pictures, run steps 1–4 and then step 8.
 
-- **Helmet accuracy**: `53/125` (`42.4%`)
+- **Helmet accuracy**: `54/125` (`43.2%`)
 - **Vest accuracy**: `78/125` (`62.4%`)
 
 See [docs/EVALUATION.md](docs/EVALUATION.md) for full confusion matrices and limitations.

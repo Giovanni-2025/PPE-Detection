@@ -8,5 +8,5 @@ Only photos labeled for both items qualify. If any worker has the item, the imag
 
 | Item | TN | FP | FN | TP | Correct | Accuracy |
 |---|---:|---:|---:|---:|---:|---:|
-| Helmet | 11 | 3 | 69 | 42 | 53/125 | 42.4% |
+| Helmet | 10 | 4 | 67 | 44 | 54/125 | 43.2% |
 | Vest | 36 | 26 | 21 | 42 | 78/125 | 62.4% |
